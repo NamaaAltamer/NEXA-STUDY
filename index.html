@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>NEXA-STUDY</title>
 
 <style>
@@ -93,10 +95,11 @@ button:disabled {
     margin-top: 20px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    line-height: 1.9;
+    line-height: 2;
     max-height: 500px;
     overflow-y: auto;
-    direction: auto;
+    direction: rtl;
+    text-align: right;
 }
 
 footer {
@@ -105,6 +108,7 @@ footer {
     color: #9ca3af;
 }
 </style>
+
 </head>
 
 <body>
@@ -117,6 +121,7 @@ footer {
 <div class="container">
 
     <div class="card">
+
         <h2>📚 قراءة المحاضرات PDF</h2>
 
         <p>اختاري ملف المحاضرة من هاتفك.</p>
@@ -138,14 +143,18 @@ footer {
         <div id="output">
             سيظهر نص المحاضرة هنا.
         </div>
+
     </div>
 
     <div class="card">
+
         <h2>📝 التلخيص الذكي</h2>
+
         <p>
             سيتم تفعيل التلخيص وإنشاء أسئلة المراجعة
             بعد ربط خدمة الذكاء الاصطناعي.
         </p>
+
     </div>
 
 </div>
@@ -161,8 +170,13 @@ footer {
 import * as pdfjsLib from
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
 
+import { createWorker } from
+"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js";
+
+
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+
 
 const fileInput = document.getElementById("pdfFile");
 const readButton = document.getElementById("readButton");
@@ -170,6 +184,7 @@ const status = document.getElementById("status");
 const output = document.getElementById("output");
 
 let selectedFile = null;
+
 
 fileInput.addEventListener("change", () => {
 
@@ -183,29 +198,59 @@ fileInput.addEventListener("change", () => {
         return;
     }
 
-    if (
-        selectedFile.type !== "application/pdf" &&
-        !selectedFile.name.toLowerCase().endsWith(".pdf")
-    ) {
-        readButton.disabled = true;
-        status.textContent = "الرجاء اختيار ملف PDF فقط.";
-        return;
-    }
-
     readButton.disabled = false;
-    status.textContent = "تم اختيار الملف: " + selectedFile.name;
+
+    status.textContent =
+        "تم اختيار الملف: " + selectedFile.name;
 
 });
+
 
 readButton.addEventListener("click", async () => {
 
     if (!selectedFile) return;
 
     readButton.disabled = true;
+
     output.textContent = "";
-    status.textContent = "جارٍ قراءة المحاضرة...";
+
+    let worker = null;
 
     try {
+
+        status.textContent =
+            "جارٍ تحميل أدوات القراءة العربية...";
+
+        worker = await createWorker(
+            "ara+eng",
+            1,
+            {
+                workerPath:
+                "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+
+                corePath:
+                "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
+
+                langPath:
+                "https://tessdata.projectnaptha.com/4.0.0",
+
+                logger: message => {
+
+                    if (message.status === "recognizing text") {
+
+                        status.textContent =
+                            "جارٍ التعرّف على النص: " +
+                            Math.round(message.progress * 100) +
+                            "%";
+
+                    }
+
+                }
+            }
+        );
+
+
+        status.textContent = "جارٍ فتح ملف PDF...";
 
         const data = await selectedFile.arrayBuffer();
 
@@ -213,37 +258,72 @@ readButton.addEventListener("click", async () => {
             data: new Uint8Array(data)
         }).promise;
 
+
         let fullText = "";
 
-        for (let pageNumber = 1;
-             pageNumber <= pdf.numPages;
-             pageNumber++) {
+
+        for (
+            let pageNumber = 1;
+            pageNumber <= pdf.numPages;
+            pageNumber++
+        ) {
 
             status.textContent =
-                "جارٍ قراءة الصفحة " + pageNumber +
-                " من " + pdf.numPages;
+                "جارٍ معالجة الصفحة " +
+                pageNumber +
+                " من " +
+                pdf.numPages;
+
 
             const page = await pdf.getPage(pageNumber);
-            const content = await page.getTextContent();
 
-            const pageText = content.items
-                .map(item => item.str)
-                .join(" ");
+            const viewport = page.getViewport({
+                scale: 2
+            });
+
+
+            const canvas = document.createElement("canvas");
+
+            const context = canvas.getContext("2d");
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+
+            await page.render({
+                canvasContext: context,
+                viewport: viewport
+            }).promise;
+
+
+            const result = await worker.recognize(canvas);
+
+            const pageText = result.data.text;
+
 
             fullText +=
-                "\n\n--- الصفحة " + pageNumber + " ---\n\n" +
+                "\n\n--- الصفحة " +
+                pageNumber +
+                " ---\n\n" +
                 pageText;
+
+
+            output.textContent = fullText;
+
         }
 
-        output.textContent = fullText;
 
         if (fullText.trim().length === 0) {
+
             status.textContent =
-                "لم يُعثر على نص قابل للاستخراج. قد يكون الملف عبارة عن صور ممسوحة ضوئياً.";
+                "لم يتم العثور على نص واضح في الملف.";
+
         } else {
+
             status.textContent =
-                "نجحت القراءة! عدد الصفحات: " +
+                "انتهت القراءة! عدد الصفحات: " +
                 pdf.numPages;
+
         }
 
     } catch (error) {
@@ -251,9 +331,13 @@ readButton.addEventListener("click", async () => {
         console.error(error);
 
         status.textContent =
-            "حدث خطأ أثناء قراءة الملف. تأكدي من اتصال الإنترنت وصحة ملف PDF.";
+            "حدث خطأ أثناء القراءة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.";
 
     } finally {
+
+        if (worker) {
+            await worker.terminate();
+        }
 
         readButton.disabled = false;
 
