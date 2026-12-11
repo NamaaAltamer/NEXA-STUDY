@@ -1,430 +1,243 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>NEXA-STUDY</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#081421;
+ color:white;
+ text-align:center;
 }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #101827;
-    color: white;
+header{
+ padding:35px 15px;
+ background:#10283b;
+ border-bottom:2px solid #19d5c5;
 }
-
-header {
-    background: #17243a;
-    padding: 28px 15px;
-    text-align: center;
-    border-bottom: 2px solid #00c8b4;
+h1{color:#19d5c5;font-size:34px;margin:0}
+header p{color:#c5d5df}
+.container{
+ max-width:750px;
+ margin:35px auto;
+ padding:20px;
 }
-
-header h1 {
-    color: #00e0c0;
-    margin: 0;
-    font-size: 30px;
+.card{
+ background:#10283b;
+ border:1px solid #1b5362;
+ border-radius:18px;
+ padding:25px;
+ margin-bottom:20px;
 }
-
-header p {
-    color: #cbd5e1;
+h2{color:#19d5c5}
+input{
+ width:100%;
+ padding:15px;
+ background:#eaf5f5;
+ border-radius:10px;
+ margin:15px 0;
 }
-
-.container {
-    max-width: 800px;
-    margin: 25px auto;
-    padding: 15px;
+button{
+ background:#19d5c5;
+ color:#071722;
+ border:0;
+ border-radius:10px;
+ padding:14px 25px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+ width:100%;
 }
-
-.card {
-    background: #1b2940;
-    padding: 22px;
-    border-radius: 15px;
-    margin-bottom: 20px;
+button:disabled{opacity:.5}
+#status{
+ margin:18px 0;
+ color:#19d5c5;
+ line-height:1.8;
 }
-
-h2 {
-    color: #00e0c0;
-    text-align: center;
+#output{
+ background:#07111c;
+ border-radius:12px;
+ padding:18px;
+ text-align:right;
+ white-space:pre-wrap;
+ line-height:1.9;
+ overflow-wrap:anywhere;
+ min-height:100px;
 }
-
-input {
-    width: 100%;
-    padding: 13px;
-    margin: 15px 0;
-    background: #101827;
-    color: white;
-    border: 1px solid #52627a;
-    border-radius: 8px;
-}
-
-button {
-    width: 100%;
-    padding: 14px;
-    background: #00c8b4;
-    color: #101827;
-    border: none;
-    border-radius: 8px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-#status {
-    margin-top: 15px;
-    color: #00e0c0;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-#output {
-    background: #101827;
-    color: white;
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 20px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 2;
-    max-height: 500px;
-    overflow-y: auto;
-    direction: rtl;
-    text-align: right;
-}
-
-footer {
-    text-align: center;
-    padding: 20px;
-    color: #9ca3af;
-}
-
+footer{padding:25px;color:#8da6b6}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>NEXA-STUDY</h1>
-    <p>منصتك الذكية لمساعدة طلاب الجامعات</p>
+<h1>NEXA-STUDY</h1>
+<p>مساعدك الذكي في الدراسة الجامعية</p>
 </header>
 
 <div class="container">
 
-    <div class="card">
+<div class="card">
+<h2>تلخيص المحاضرات</h2>
+<p>ارفعي ملف المحاضرة بصيغة PDF لاستخراج النص منه.</p>
 
-        <h2>📚 قراءة المحاضرات PDF</h2>
+<input type="file" id="pdfFile" accept=".pdf,application/pdf">
 
-        <p>اختاري ملف المحاضرة من هاتفك.</p>
+<button id="readBtn" disabled>
+قراءة المحاضرة واستخراج النص
+</button>
 
-        <input
-            type="file"
-            id="pdfFile"
-            accept=".pdf,application/pdf"
-        >
+<div id="status">الموقع جاهز لاختيار ملف PDF.</div>
+</div>
 
-        <button id="readButton" disabled>
-            قراءة المحاضرة واستخراج النص
-        </button>
-
-        <div id="status">
-            بانتظار اختيار ملف PDF.
-        </div>
-
-        <div id="output">
-            سيظهر نص المحاضرة هنا.
-        </div>
-
-    </div>
-
-    <div class="card">
-
-        <h2>📝 التلخيص الذكي</h2>
-
-        <p>
-            سيتم تفعيل التلخيص وإنشاء أسئلة المراجعة
-            بعد ربط خدمة الذكاء الاصطناعي.
-        </p>
-
-    </div>
+<div class="card">
+<h2>محتوى المحاضرة</h2>
+<div id="output">سيظهر النص المستخرج هنا...</div>
+</div>
 
 </div>
 
 <footer>
-    © 2026 NEXA-STUDY
-    <br>
-    جميع الحقوق محفوظة
+NEXA-STUDY © 2026
 </footer>
 
-<script type="module">
-
+<script>
 const fileInput = document.getElementById("pdfFile");
-const readButton = document.getElementById("readButton");
-const status = document.getElementById("status");
+const readBtn = document.getElementById("readBtn");
+const statusBox = document.getElementById("status");
 const output = document.getElementById("output");
 
-let selectedFile = null;
-let pdfjsLib = null;
-let createWorker = null;
+let pdfjs = null;
+let Tesseract = null;
 let librariesReady = false;
 
+async function loadLibraries(){
+ try{
+  statusBox.textContent = "جارٍ تحميل مكتبات القراءة...";
 
-// تحميل المكتبات عند فتح الموقع
+  const pdfModule = await import(
+   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs"
+  );
 
-async function loadLibraries() {
+  pdfjs = pdfModule;
+  pdfjs.GlobalWorkerOptions.workerSrc =
+   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
 
-    try {
+  const tessModule = await import(
+   "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"
+  );
 
-        status.textContent = "جارٍ تحميل مكتبات القراءة...";
+  Tesseract = tessModule.default || tessModule;
 
-        const pdfModule = await import(
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs"
-        );
+  if(typeof Tesseract.createWorker !== "function"){
+   throw new Error("تعذر العثور على createWorker في مكتبة OCR");
+  }
 
-        pdfjsLib = pdfModule;
+  librariesReady = true;
+  statusBox.textContent = "الموقع جاهز. يمكنك اختيار ملف PDF.";
 
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
-
-        const tesseractModule = await import(
-            "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"
-        );
-
-        createWorker = tesseractModule.createWorker;
-
-        librariesReady = true;
-
-        status.textContent =
-            "الموقع جاهز. اختاري ملف PDF.";
-
-    } catch (error) {
-
-        console.error(error);
-
-        status.textContent =
-            "تعذر تحميل المكتبات: " + error.message;
-
-    }
-
+ }catch(error){
+  console.error(error);
+  statusBox.textContent = "تعذر تحميل المكتبات: " + error.message;
+ }
 }
 
+fileInput.addEventListener("change",()=>{
+ const file = fileInput.files[0];
 
-// اختيار الملف
+ readBtn.disabled = !file || file.type !== "application/pdf";
 
-fileInput.addEventListener("change", () => {
-
-    selectedFile = fileInput.files[0];
-
-    output.textContent = "";
-
-    if (!selectedFile) {
-
-        readButton.disabled = true;
-
-        status.textContent =
-            "لم يتم اختيار ملف.";
-
-        return;
-
-    }
-
-    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
-
-        readButton.disabled = true;
-
-        status.textContent =
-            "الرجاء اختيار ملف PDF فقط.";
-
-        return;
-
-    }
-
-    readButton.disabled = false;
-
-    status.textContent =
-        "تم اختيار الملف: " + selectedFile.name;
-
+ if(file){
+  statusBox.textContent = "تم اختيار الملف: " + file.name;
+ }
 });
 
+readBtn.addEventListener("click",async()=>{
+ if(!librariesReady){
+  statusBox.textContent = "المكتبات لم تكتمل. أعيدي تحميل الصفحة.";
+  return;
+ }
 
-// قراءة المحاضرة
+ const file = fileInput.files[0];
+ if(!file) return;
 
-readButton.addEventListener("click", async () => {
+ readBtn.disabled = true;
+ output.textContent = "";
+ statusBox.textContent = "جارٍ فتح المحاضرة...";
 
-    if (!selectedFile) return;
+ let worker = null;
 
-    readButton.disabled = true;
+ try{
+  const data = await file.arrayBuffer();
 
-    output.textContent = "";
+  const pdf = await pdfjs.getDocument({
+   data:new Uint8Array(data)
+  }).promise;
 
-    let worker = null;
+  statusBox.textContent = "تم فتح الملف. عدد الصفحات: " + pdf.numPages;
 
-    try {
-
-        if (!librariesReady) {
-
-            status.textContent =
-                "المكتبات لم تكتمل. جارٍ إعادة تحميلها...";
-
-            await loadLibraries();
-
-            if (!librariesReady) {
-
-                throw new Error(
-                    "فشل تحميل المكتبات. افحصي اتصال الإنترنت."
-                );
-
-            }
-
-        }
-
-        status.textContent =
-            "جارٍ تجهيز محرك القراءة العربية...";
-
-        worker = await createWorker(
-            "ara+eng",
-            1,
-            {
-                workerPath:
-                "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
-
-                corePath:
-                "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
-
-                langPath:
-                "https://tessdata.projectnaptha.com/4.0.0",
-
-                logger: message => {
-
-                    if (message.status === "recognizing text") {
-
-                        status.textContent =
-                            "جارٍ التعرف على النص: " +
-                            Math.round(message.progress * 100) +
-                            "%";
-
-                    }
-
-                }
-
-            }
-        );
-
-
-        status.textContent =
-            "جارٍ فتح ملف PDF...";
-
-        const data = await selectedFile.arrayBuffer();
-
-        const pdf = await pdfjsLib.getDocument({
-            data: new Uint8Array(data)
-        }).promise;
-
-
-        let fullText = "";
-
-        for (
-            let pageNumber = 1;
-            pageNumber <= pdf.numPages;
-            pageNumber++
-        ) {
-
-            status.textContent =
-                "جارٍ معالجة الصفحة " +
-                pageNumber +
-                " من " +
-                pdf.numPages;
-
-
-            const page = await pdf.getPage(pageNumber);
-
-            const viewport = page.getViewport({
-                scale: 2
-            });
-
-            const canvas = document.createElement("canvas");
-
-            const context = canvas.getContext("2d");
-
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-
-            await page.render({
-                canvasContext: context,
-                viewport: viewport
-            }).promise;
-
-
-            const result = await worker.recognize(canvas);
-
-            fullText +=
-                "\n\n--- الصفحة " +
-                pageNumber +
-                " ---\n\n" +
-                result.data.text;
-
-            output.textContent = fullText;
-
-        }
-
-
-        if (fullText.trim().length === 0) {
-
-            status.textContent =
-                "لم يتم العثور على نص واضح.";
-
-        } else {
-
-            status.textContent =
-                "اكتملت القراءة بنجاح! عدد الصفحات: " +
-                pdf.numPages;
-
-        }
-
-    } catch (error) {
-
-        console.error(error);
-
-        status.textContent =
-            "حدث خطأ: " + error.message;
-
-    } finally {
-
-        if (worker) {
-
-            try {
-
-                await worker.terminate();
-
-            } catch (error) {
-
-                console.error(error);
-
-            }
-
-        }
-
-        readButton.disabled = false;
-
+  worker = await Tesseract.createWorker(
+   "ara+eng",
+   1,
+   {
+    logger: message=>{
+     if(message.status){
+      statusBox.textContent =
+       message.status + " " +
+       Math.round((message.progress || 0)*100) + "%";
+     }
     }
+   }
+  );
 
+  let fullText = "";
+
+  for(let pageNumber=1; pageNumber<=pdf.numPages; pageNumber++){
+   statusBox.textContent =
+    "جارٍ قراءة الصفحة " + pageNumber + " من " + pdf.numPages;
+
+   const page = await pdf.getPage(pageNumber);
+   const viewport = page.getViewport({scale:2});
+
+   const canvas = document.createElement("canvas");
+   const context = canvas.getContext("2d");
+
+   canvas.width = viewport.width;
+   canvas.height = viewport.height;
+
+   await page.render({
+    canvasContext:context,
+    viewport:viewport
+   }).promise;
+
+   const result = await worker.recognize(canvas);
+
+   fullText +=
+    "\n\n--- الصفحة " + pageNumber + " ---\n\n" +
+    result.data.text;
+
+   output.textContent = fullText;
+  }
+
+  statusBox.textContent = "اكتملت قراءة المحاضرة بنجاح.";
+
+ }catch(error){
+  console.error(error);
+  statusBox.textContent = "حدث خطأ: " + error.message;
+
+ }finally{
+  if(worker){
+   await worker.terminate();
+  }
+  readBtn.disabled = false;
+ }
 });
-
-
-// بدء تحميل المكتبات
 
 loadLibraries();
-
 </script>
 
 </body>
