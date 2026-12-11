@@ -6,54 +6,97 @@
 <title>NEXA-STUDY</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #101827;
     color: white;
-    text-align: center;
 }
 
 header {
-    padding: 35px 15px;
-    background: #172b4d;
+    background: #17243a;
+    padding: 30px 15px;
+    text-align: center;
+    border-bottom: 2px solid #00c8b4;
 }
 
 header h1 {
-    color: #43d9ff;
-    font-size: 35px;
+    color: #00e0c0;
+    font-size: 30px;
+    margin: 0;
+}
+
+header p {
+    color: #cbd5e1;
 }
 
 .container {
-    padding: 25px 15px;
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 20px;
 }
 
 .card {
-    background: #1d2b42;
-    margin: 18px auto;
+    background: #1b2940;
     padding: 25px;
     border-radius: 15px;
-    max-width: 450px;
+    margin-bottom: 20px;
+    text-align: center;
 }
 
-button {
-    background: #16bce5;
-    color: #071421;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 10px;
-    font-size: 17px;
-    font-weight: bold;
+h2 {
+    color: #00e0c0;
 }
 
 input {
-    margin: 15px;
-    max-width: 90%;
+    width: 100%;
+    padding: 14px;
+    margin: 15px 0;
+    border-radius: 8px;
+    border: 1px solid #52627a;
+    background: #101827;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #00c8b4;
+    color: #101827;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00e0c0;
+}
+
+#fileName {
+    color: #00e0c0;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+#result {
+    background: #101827;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 20px;
+    min-height: 60px;
+    line-height: 1.8;
 }
 
 footer {
-    padding: 25px;
-    color: #aab8ca;
+    text-align: center;
+    padding: 20px;
+    color: #9ca3af;
 }
 </style>
 </head>
@@ -61,37 +104,95 @@ footer {
 <body>
 
 <header>
-<h1>NEXA-STUDY 🚀</h1>
-<p>رفيقك الذكي في رحلتك الجامعية</p>
+    <h1>NEXA-STUDY</h1>
+    <p>منصتك الذكية لمساعدة طلاب الجامعات</p>
 </header>
 
 <div class="container">
 
-<div class="card">
-<h2>📚 تلخيص المحاضرات</h2>
-<p>حوّل محاضراتك إلى ملخصات سهلة ومنظمة.</p>
-<input type="file" accept=".pdf">
-<br>
-<button>ابدأ التلخيص</button>
-</div>
+    <div class="card">
+        <h2>📚 تلخيص المحاضرات</h2>
 
-<div class="card">
-<h2>🧠 شرح المواد</h2>
-<p>افهم أصعب المعلومات بطريقة مبسطة.</p>
-<button>قريباً</button>
-</div>
+        <p>ارفعي محاضرتك بصيغة PDF للبدء.</p>
 
-<div class="card">
-<h2>📝 أسئلة المراجعة</h2>
-<p>استعد لامتحاناتك وأسئلة المراجعة.</p>
-<button>قريباً</button>
-</div>
+        <input
+            type="file"
+            id="pdfFile"
+            accept=".pdf,application/pdf"
+        >
+
+        <div id="fileName">
+            لم يتم اختيار أي ملف بعد
+        </div>
+
+        <button onclick="checkFile()">
+            ابدأ التلخيص
+        </button>
+
+        <div id="result">
+            ستظهر هنا حالة الملف والنتائج.
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📖 شرح المواد الجامعية</h2>
+        <p>شرح مبسط للمفاهيم والقوانين والمصطلحات.</p>
+    </div>
+
+    <div class="card">
+        <h2>📝 أسئلة المراجعة</h2>
+        <p>التحضير للامتحانات من خلال أسئلة متنوعة.</p>
+    </div>
 
 </div>
 
 <footer>
-NEXA-STUDY © 2026
+    © 2026 NEXA-STUDY
+    <br>
+    جميع الحقوق محفوظة
 </footer>
+
+<script>
+
+const pdfInput = document.getElementById("pdfFile");
+
+pdfInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) {
+        document.getElementById("fileName").textContent =
+        "لم يتم اختيار أي ملف بعد";
+        return;
+    }
+
+    document.getElementById("fileName").textContent =
+    "الملف المختار: " + file.name;
+
+});
+
+function checkFile() {
+
+    const file = pdfInput.files[0];
+    const result = document.getElementById("result");
+
+    if (!file) {
+        result.textContent = "يرجى اختيار ملف PDF أولاً.";
+        return;
+    }
+
+    if (file.type !== "application/pdf") {
+        result.textContent = "الرجاء اختيار ملف بصيغة PDF.";
+        return;
+    }
+
+    result.textContent =
+    "تم اختيار الملف بنجاح! واجهة رفع الملفات جاهزة. " +
+    "الخطوة التالية هي ربط الموقع بخدمة قراءة وتلخيص ملفات PDF.";
+
+}
+
+</script>
 
 </body>
 </html>
