@@ -19,15 +19,15 @@ body {
 
 header {
     background: #17243a;
-    padding: 30px 15px;
+    padding: 28px 15px;
     text-align: center;
     border-bottom: 2px solid #00c8b4;
 }
 
 header h1 {
     color: #00e0c0;
-    font-size: 30px;
     margin: 0;
+    font-size: 30px;
 }
 
 header p {
@@ -35,62 +35,68 @@ header p {
 }
 
 .container {
-    max-width: 700px;
-    margin: 30px auto;
-    padding: 20px;
+    max-width: 800px;
+    margin: 25px auto;
+    padding: 15px;
 }
 
 .card {
     background: #1b2940;
-    padding: 25px;
+    padding: 22px;
     border-radius: 15px;
     margin-bottom: 20px;
-    text-align: center;
 }
 
 h2 {
     color: #00e0c0;
+    text-align: center;
 }
 
 input {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     margin: 15px 0;
-    border-radius: 8px;
-    border: 1px solid #52627a;
     background: #101827;
     color: white;
+    border: 1px solid #52627a;
+    border-radius: 8px;
 }
 
 button {
     width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 8px;
+    padding: 14px;
     background: #00c8b4;
     color: #101827;
+    border: none;
+    border-radius: 8px;
     font-size: 17px;
     font-weight: bold;
     cursor: pointer;
 }
 
-button:hover {
-    background: #00e0c0;
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-#fileName {
+#status {
+    margin-top: 15px;
     color: #00e0c0;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
+    line-height: 1.8;
 }
 
-#result {
+#output {
     background: #101827;
-    border-radius: 10px;
+    color: white;
     padding: 15px;
+    border-radius: 10px;
     margin-top: 20px;
-    min-height: 60px;
-    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.9;
+    max-height: 500px;
+    overflow-y: auto;
+    direction: auto;
 }
 
 footer {
@@ -111,9 +117,9 @@ footer {
 <div class="container">
 
     <div class="card">
-        <h2>📚 تلخيص المحاضرات</h2>
+        <h2>📚 قراءة المحاضرات PDF</h2>
 
-        <p>ارفعي محاضرتك بصيغة PDF للبدء.</p>
+        <p>اختاري ملف المحاضرة من هاتفك.</p>
 
         <input
             type="file"
@@ -121,27 +127,25 @@ footer {
             accept=".pdf,application/pdf"
         >
 
-        <div id="fileName">
-            لم يتم اختيار أي ملف بعد
-        </div>
-
-        <button onclick="checkFile()">
-            ابدأ التلخيص
+        <button id="readButton" disabled>
+            قراءة المحاضرة واستخراج النص
         </button>
 
-        <div id="result">
-            ستظهر هنا حالة الملف والنتائج.
+        <div id="status">
+            بانتظار اختيار ملف PDF.
+        </div>
+
+        <div id="output">
+            سيظهر نص المحاضرة هنا.
         </div>
     </div>
 
     <div class="card">
-        <h2>📖 شرح المواد الجامعية</h2>
-        <p>شرح مبسط للمفاهيم والقوانين والمصطلحات.</p>
-    </div>
-
-    <div class="card">
-        <h2>📝 أسئلة المراجعة</h2>
-        <p>التحضير للامتحانات من خلال أسئلة متنوعة.</p>
+        <h2>📝 التلخيص الذكي</h2>
+        <p>
+            سيتم تفعيل التلخيص وإنشاء أسئلة المراجعة
+            بعد ربط خدمة الذكاء الاصطناعي.
+        </p>
     </div>
 
 </div>
@@ -152,45 +156,110 @@ footer {
     جميع الحقوق محفوظة
 </footer>
 
-<script>
+<script type="module">
 
-const pdfInput = document.getElementById("pdfFile");
+import * as pdfjsLib from
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
 
-pdfInput.addEventListener("change", function() {
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
 
-    const file = this.files[0];
+const fileInput = document.getElementById("pdfFile");
+const readButton = document.getElementById("readButton");
+const status = document.getElementById("status");
+const output = document.getElementById("output");
 
-    if (!file) {
-        document.getElementById("fileName").textContent =
-        "لم يتم اختيار أي ملف بعد";
+let selectedFile = null;
+
+fileInput.addEventListener("change", () => {
+
+    selectedFile = fileInput.files[0];
+
+    output.textContent = "";
+
+    if (!selectedFile) {
+        readButton.disabled = true;
+        status.textContent = "لم يتم اختيار ملف.";
         return;
     }
 
-    document.getElementById("fileName").textContent =
-    "الملف المختار: " + file.name;
+    if (
+        selectedFile.type !== "application/pdf" &&
+        !selectedFile.name.toLowerCase().endsWith(".pdf")
+    ) {
+        readButton.disabled = true;
+        status.textContent = "الرجاء اختيار ملف PDF فقط.";
+        return;
+    }
+
+    readButton.disabled = false;
+    status.textContent = "تم اختيار الملف: " + selectedFile.name;
 
 });
 
-function checkFile() {
+readButton.addEventListener("click", async () => {
 
-    const file = pdfInput.files[0];
-    const result = document.getElementById("result");
+    if (!selectedFile) return;
 
-    if (!file) {
-        result.textContent = "يرجى اختيار ملف PDF أولاً.";
-        return;
+    readButton.disabled = true;
+    output.textContent = "";
+    status.textContent = "جارٍ قراءة المحاضرة...";
+
+    try {
+
+        const data = await selectedFile.arrayBuffer();
+
+        const pdf = await pdfjsLib.getDocument({
+            data: new Uint8Array(data)
+        }).promise;
+
+        let fullText = "";
+
+        for (let pageNumber = 1;
+             pageNumber <= pdf.numPages;
+             pageNumber++) {
+
+            status.textContent =
+                "جارٍ قراءة الصفحة " + pageNumber +
+                " من " + pdf.numPages;
+
+            const page = await pdf.getPage(pageNumber);
+            const content = await page.getTextContent();
+
+            const pageText = content.items
+                .map(item => item.str)
+                .join(" ");
+
+            fullText +=
+                "\n\n--- الصفحة " + pageNumber + " ---\n\n" +
+                pageText;
+        }
+
+        output.textContent = fullText;
+
+        if (fullText.trim().length === 0) {
+            status.textContent =
+                "لم يُعثر على نص قابل للاستخراج. قد يكون الملف عبارة عن صور ممسوحة ضوئياً.";
+        } else {
+            status.textContent =
+                "نجحت القراءة! عدد الصفحات: " +
+                pdf.numPages;
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "حدث خطأ أثناء قراءة الملف. تأكدي من اتصال الإنترنت وصحة ملف PDF.";
+
+    } finally {
+
+        readButton.disabled = false;
+
     }
 
-    if (file.type !== "application/pdf") {
-        result.textContent = "الرجاء اختيار ملف بصيغة PDF.";
-        return;
-    }
-
-    result.textContent =
-    "تم اختيار الملف بنجاح! واجهة رفع الملفات جاهزة. " +
-    "الخطوة التالية هي ربط الموقع بخدمة قراءة وتلخيص ملفات PDF.";
-
-}
+});
 
 </script>
 
