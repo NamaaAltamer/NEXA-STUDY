@@ -85,6 +85,7 @@ button:disabled {
     margin-top: 15px;
     color: #00e0c0;
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 #output {
@@ -107,8 +108,8 @@ footer {
     padding: 20px;
     color: #9ca3af;
 }
-</style>
 
+</style>
 </head>
 
 <body>
@@ -167,24 +168,58 @@ footer {
 
 <script type="module">
 
-import * as pdfjsLib from
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
-
-import { createWorker } from
-"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js";
-
-
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
-
-
 const fileInput = document.getElementById("pdfFile");
 const readButton = document.getElementById("readButton");
 const status = document.getElementById("status");
 const output = document.getElementById("output");
 
 let selectedFile = null;
+let pdfjsLib = null;
+let createWorker = null;
+let librariesReady = false;
 
+
+// تحميل المكتبات عند فتح الموقع
+
+async function loadLibraries() {
+
+    try {
+
+        status.textContent = "جارٍ تحميل مكتبات القراءة...";
+
+        const pdfModule = await import(
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs"
+        );
+
+        pdfjsLib = pdfModule;
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+
+        const tesseractModule = await import(
+            "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"
+        );
+
+        createWorker = tesseractModule.createWorker;
+
+        librariesReady = true;
+
+        status.textContent =
+            "الموقع جاهز. اختاري ملف PDF.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "تعذر تحميل المكتبات: " + error.message;
+
+    }
+
+}
+
+
+// اختيار الملف
 
 fileInput.addEventListener("change", () => {
 
@@ -193,9 +228,25 @@ fileInput.addEventListener("change", () => {
     output.textContent = "";
 
     if (!selectedFile) {
+
         readButton.disabled = true;
-        status.textContent = "لم يتم اختيار ملف.";
+
+        status.textContent =
+            "لم يتم اختيار ملف.";
+
         return;
+
+    }
+
+    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
+
+        readButton.disabled = true;
+
+        status.textContent =
+            "الرجاء اختيار ملف PDF فقط.";
+
+        return;
+
     }
 
     readButton.disabled = false;
@@ -205,6 +256,8 @@ fileInput.addEventListener("change", () => {
 
 });
 
+
+// قراءة المحاضرة
 
 readButton.addEventListener("click", async () => {
 
@@ -218,8 +271,25 @@ readButton.addEventListener("click", async () => {
 
     try {
 
+        if (!librariesReady) {
+
+            status.textContent =
+                "المكتبات لم تكتمل. جارٍ إعادة تحميلها...";
+
+            await loadLibraries();
+
+            if (!librariesReady) {
+
+                throw new Error(
+                    "فشل تحميل المكتبات. افحصي اتصال الإنترنت."
+                );
+
+            }
+
+        }
+
         status.textContent =
-            "جارٍ تحميل أدوات القراءة العربية...";
+            "جارٍ تجهيز محرك القراءة العربية...";
 
         worker = await createWorker(
             "ara+eng",
@@ -239,18 +309,20 @@ readButton.addEventListener("click", async () => {
                     if (message.status === "recognizing text") {
 
                         status.textContent =
-                            "جارٍ التعرّف على النص: " +
+                            "جارٍ التعرف على النص: " +
                             Math.round(message.progress * 100) +
                             "%";
 
                     }
 
                 }
+
             }
         );
 
 
-        status.textContent = "جارٍ فتح ملف PDF...";
+        status.textContent =
+            "جارٍ فتح ملف PDF...";
 
         const data = await selectedFile.arrayBuffer();
 
@@ -260,7 +332,6 @@ readButton.addEventListener("click", async () => {
 
 
         let fullText = "";
-
 
         for (
             let pageNumber = 1;
@@ -281,14 +352,12 @@ readButton.addEventListener("click", async () => {
                 scale: 2
             });
 
-
             const canvas = document.createElement("canvas");
 
             const context = canvas.getContext("2d");
 
             canvas.width = viewport.width;
             canvas.height = viewport.height;
-
 
             await page.render({
                 canvasContext: context,
@@ -298,15 +367,11 @@ readButton.addEventListener("click", async () => {
 
             const result = await worker.recognize(canvas);
 
-            const pageText = result.data.text;
-
-
             fullText +=
                 "\n\n--- الصفحة " +
                 pageNumber +
                 " ---\n\n" +
-                pageText;
-
+                result.data.text;
 
             output.textContent = fullText;
 
@@ -316,12 +381,12 @@ readButton.addEventListener("click", async () => {
         if (fullText.trim().length === 0) {
 
             status.textContent =
-                "لم يتم العثور على نص واضح في الملف.";
+                "لم يتم العثور على نص واضح.";
 
         } else {
 
             status.textContent =
-                "انتهت القراءة! عدد الصفحات: " +
+                "اكتملت القراءة بنجاح! عدد الصفحات: " +
                 pdf.numPages;
 
         }
@@ -331,12 +396,22 @@ readButton.addEventListener("click", async () => {
         console.error(error);
 
         status.textContent =
-            "حدث خطأ أثناء القراءة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.";
+            "حدث خطأ: " + error.message;
 
     } finally {
 
         if (worker) {
-            await worker.terminate();
+
+            try {
+
+                await worker.terminate();
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
         }
 
         readButton.disabled = false;
@@ -344,6 +419,11 @@ readButton.addEventListener("click", async () => {
     }
 
 });
+
+
+// بدء تحميل المكتبات
+
+loadLibraries();
 
 </script>
 
